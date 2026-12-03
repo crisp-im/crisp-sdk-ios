@@ -174,7 +174,9 @@ write_strings_catalog() {
       else . end
     | reduce $locales[] as $locale ({};
         (($locale._meta.locale_code) | bcp47) as $code
-        | reduce ($locale._strings[$group] | to_entries[]) as $string (.;
+        # The group also ships strings for the Android SDK. We skip them because
+        # iOS never shows them and Xcode rejects their bare %s specifiers.
+        | reduce ($locale._strings[$group] | to_entries[] | select(.key | contains("_android_") | not)) as $string (.;
             .[$string.key] += {
               ($code): { "stringUnit": { "state": "translated", "value": $string.value } }
             }
