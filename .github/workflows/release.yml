@@ -23,13 +23,13 @@ jobs:
       # protected branches.
       - name: Generate app token
         id: app-token
-        uses: actions/create-github-app-token@v3
+        uses: actions/create-github-app-token@v3.4.0
         with:
           app-id: ${{ vars.RELEASE_APP_ID }}
           private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
 
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v5.1.0
         with:
           ref: develop
           # The release task rebuilds master from develop, so fetch both branches.
@@ -39,10 +39,10 @@ jobs:
           token: ${{ steps.app-token.outputs.token }}
 
       - name: Prepare Workspace
-        uses: ./.github/actions/prepare_workspace
+        uses: $/.github/actions/prepare_workspace
 
       - name: Setup certificate
-        uses: ./.github/actions/setup_certificates
+        uses: $/.github/actions/setup_certificates
         with:
           CERTIFICATE: ${{ secrets.CERTIFICATE }}
 

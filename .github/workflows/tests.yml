@@ -9,6 +9,23 @@ on:
   workflow_dispatch:
 
 jobs:
+  actions-lockfile:
+    name: Verify Actions Lockfile
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5.1.0
+        with:
+          persist-credentials: false
+
+      - name: Verify
+        run: |
+          gh extension install github/gh-actions-lock --pin v0.5.1
+          gh actions-lock --verify
+
   unit-test:
     name: Run Unit Tests
     runs-on: macos-26
@@ -16,10 +33,10 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v5.1.0
 
       - name: Prepare Workspace
-        uses: ./.github/actions/prepare_workspace
+        uses: $/.github/actions/prepare_workspace
 
       - name: Check generated sources are up to date
         run: |
@@ -75,7 +92,7 @@ jobs:
           TEST_RUNNER_WEBSITE_ID: ${{ secrets.WEBSITE_ID }}
 
       - name: Upload Test Results
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v7.0.2
         if: failure()
         with:
           name: unit-test-results
