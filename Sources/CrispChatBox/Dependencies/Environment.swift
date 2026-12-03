@@ -16,7 +16,7 @@ package extension Environment {
     locales: Locales.live,
     openURL: .live,
     notifications: .live,
-    session: .standard,
+    session: .shared,
     lifecycle: .live(),
     pasteboard: .live(),
   )

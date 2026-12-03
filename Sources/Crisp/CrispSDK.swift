@@ -364,7 +364,7 @@ import UIKit
     chatBoxVersion
   }
 
-  static let apiModel = ChatBoxAPI(session: .standard)
+  static let apiModel = ChatBoxAPI(session: .shared)
 
   override private init() {
     super.init()
