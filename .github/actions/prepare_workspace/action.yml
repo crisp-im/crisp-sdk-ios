@@ -8,17 +8,12 @@ runs:
       run: |
         sudo xcodes select "$(cat .xcode-version)"
 
-    - name: Install Mise
-      shell: bash
-      run: brew install mise
-
-    - name: Install Mise Tools
-      shell: bash
-      run: |
-        mise settings experimental=true
-        mise install -q
-      env:
-        MISE_GITHUB_TOKEN: ${{ github.token }}
+    - name: Install Mise and Tools
+      uses: jdx/mise-action@v5.5.0
+      with:
+        version: 2026.12.2
+        experimental: true
+        github_token: ${{ github.token }}
 
     - name: Auto-enable macros
       shell: bash
