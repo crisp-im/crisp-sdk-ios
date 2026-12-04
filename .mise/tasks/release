@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #MISE description="Create a new release"
-#MISE env={ GH_TOKEN = { required = true }, COCOAPODS_TRUNK_TOKEN = { required = true } }
+#MISE env={ GH_TOKEN = { required = true } }
 #USAGE arg "<version>" help="The version to release"
 
 set -euo pipefail
@@ -15,7 +15,6 @@ FRAMEWORK_NAME="$(basename "${CRISP_CLIENT_XCFRAMEWORK_DIR}" .xcframework)"
 ZIP_PATH="${BUILD_DIR}/${FRAMEWORK_NAME}.xcframework.zip"
 ASSET_NAME="$(basename "${ZIP_PATH}")"
 URL="https://github.com/${CRISP_SDK_REPO}/releases/download/${VERSION}/${ASSET_NAME}"
-COCOAPODS_ZIP="${BUILD_DIR}/Crisp_cocoapods_${VERSION}.zip"
 
 # Ensure release notes exist
 if [[ ! -s "${RELEASE_NOTES_FILE}" ]]; then
@@ -40,16 +39,6 @@ sed -i '' \
 
 # Generate checksum
 CHECKSUM="$(swift package compute-checksum "${ZIP_PATH}")"
-
-# Build the CocoaPods source archive plus the CrispClient xcframework
-echo "Building CocoaPods archive…"
-rm -f "${COCOAPODS_ZIP}"
-zip -q -r -y "${COCOAPODS_ZIP}" \
-  Sources/Crisp \
-  Sources/CrispChatBox \
-  Sources/CrispChatBoxFFI \
-  Sources/CrispClient/CrispClient.xcframework \
-  -x "*.DS_Store"
 
 # Commit the version bump on develop, which stays in local mode, and push it.
 echo "Committing version bump on ${DEVELOP_BRANCH}…"
@@ -83,14 +72,8 @@ if grep -qi 'beta' <<< "${VERSION}"; then
 fi
 gh release create "${VERSION}" \
   "${ZIP_PATH}" \
-  "${COCOAPODS_ZIP}" \
   --repo "${CRISP_SDK_REPO}" \
   --target "${MASTER_BRANCH}" \
   --title "${VERSION}" \
   --notes-file "${RELEASE_NOTES_FILE}" \
   ${prerelease_flag[@]+"${prerelease_flag[@]}"}
-
-# Publish the pods to CocoaPods trunk, in dependency order. Split out so a run
-# that dies partway through the pods can be resumed on its own, without
-# rebuilding and re-uploading everything above.
-mise run publish-pods "${VERSION}"

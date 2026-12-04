@@ -64,5 +64,4 @@ jobs:
           # Use the app token so `gh release create` (and any git operations that read it)
           # run as the app, consistent with the pushes above.
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
-          COCOAPODS_TRUNK_TOKEN: ${{ secrets.COCOAPODS_TRUNK_TOKEN }}
           NPM_PULL_TOKEN: ${{ secrets.NPM_PULL_TOKEN }}
