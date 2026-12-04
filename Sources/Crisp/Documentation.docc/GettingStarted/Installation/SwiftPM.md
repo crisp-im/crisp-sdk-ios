@@ -1,6 +1,6 @@
 # Swift Package Manager
 
-Integrate Crisp SDK via SPM (recommended)
+Integrate Crisp SDK via SPM
 
 To integrate the Crisp SDK into your project, add it to the dependencies of your 
 Package.swift and specify the `Crisp` product in all targets that will use the library:
