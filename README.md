@@ -8,7 +8,6 @@ Chat with app users, integrate your favorite tools, and deliver a great customer
 
 <img src=".github/images/screenshot.png" alt="Crisp screenshot">
 
-[![CocoaPods](https://img.shields.io/cocoapods/v/Crisp.svg)](https://cocoapods.org/?q=crisp)
 [![Twitter](https://img.shields.io/badge/twitter-@crisp_im-blue.svg?style=flat)](http://twitter.com/crisp_im)
 
 ## Installation

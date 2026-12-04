@@ -5,4 +5,3 @@
 ### Choose a method
 
 - <doc:SwiftPM>
-- <doc:CocoaPods>
