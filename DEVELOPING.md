@@ -8,7 +8,7 @@ bridged to Swift through a generated JS FFI layer.
 ## Prerequisites & first-time setup
 
 Everything is driven by [`mise`](https://mise.jdx.dev). Tool versions (Xcode,
-SwiftFormat, SwiftLint, CocoaPods, node, ruby, jq, …) are pinned in
+SwiftFormat, SwiftLint, node, jq, …) are pinned in
 `.mise/config.toml` and `.xcode-version`.
 
 ```sh
@@ -165,8 +165,7 @@ without it).
 
 The release: builds + signs the `CrispClient.xcframework`, bumps
 `ChatBoxVersion.swift`, commits on `develop`, rewrites `master` in release mode,
-tags, creates the GitHub release (uploads the xcframework zip + the CocoaPods
-archive), and `pod trunk push`es the three pods. A version containing `beta` is
+tags, and creates the GitHub release with the xcframework zip. A version containing `beta` is
 marked as a GitHub **pre-release**.
 
 ## Required secrets & refreshing them
@@ -176,9 +175,6 @@ GitHub Actions secrets (names only):
 - **`NPM_PULL_TOKEN`** — the `.npmrc` contents for the private crisp-client npm
   registry; used by every task that fetches the web client. _Refresh:_ regenerate
   the registry pull token, then update the GitHub secret.
-- **`COCOAPODS_TRUNK_TOKEN`** — auth for `pod trunk push`. _Refresh:_
-  `pod trunk register <email> 'Crisp' --description=…`, then copy the token from
-  `~/.netrc` (machine `trunk.cocoapods.org`).
 - **`CERTIFICATE`** — base64 of the Apple **Distribution** signing `.p12`, used to
   sign the xcframework. _Refresh when it expires:_ export the distribution cert +
   private key from Keychain as a `.p12`, `base64` it, update the secret.
@@ -189,5 +185,5 @@ GitHub Actions secrets (names only):
 - **`GITHUB_TOKEN`** — provided automatically by Actions; nothing to manage.
 
 For **local** work you only need `NPM_PULL_TOKEN` (or a document in 1Password
-named `Crisp SDK npm Pull Token` containing the credentials). Signing, trunk, and
+named `Crisp SDK npm Pull Token` containing the credentials). Signing and
 Website-ID secrets are release/CI concerns.
