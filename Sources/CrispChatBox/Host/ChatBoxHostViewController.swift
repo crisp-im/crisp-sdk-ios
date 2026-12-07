@@ -297,11 +297,18 @@ extension ChatBoxHostViewController: WKNavigationDelegate {
     _ webView: WKWebView,
     decidePolicyFor navigationAction: WKNavigationAction,
   ) async -> WKNavigationActionPolicy {
-    if navigationAction.navigationType == .linkActivated, let url = navigationAction.request.url {
+    switch navigationAction.crisp_chatNavigationDecision {
+    case .allow:
+      return .allow
+
+    case .cancel:
+      log.warn("Cancelled a navigation of the chat's main frame away from the chat page.")
+      return .cancel
+
+    case let .openExternally(url):
       self.model.onExternalLinkTapped(url: url)
       return .cancel
     }
-    return .allow
   }
 
   func webView(
