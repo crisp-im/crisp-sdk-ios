@@ -6,6 +6,7 @@ public final class ChatViewConfiguration: Sendable {
   private struct Inner {
     var activatesTextFieldOnAppear: Bool
     var colorMode: ColorMode?
+    var isInspectable: Bool
   }
 
   private let inner: LockIsolated<Inner>
@@ -25,10 +26,21 @@ public final class ChatViewConfiguration: Sendable {
     set { self.inner.withValue { $0.colorMode = newValue } }
   }
 
-  private init(activatesTextFieldOnAppear: Bool, colorMode: ColorMode?) {
+  /// Determines whether Safari's Web Inspector can attach to the chat's web view. Web Inspector
+  /// can read the conversation and run JavaScript in the chat, so leave this off in builds you
+  /// ship to the App Store. Takes effect for chats presented afterwards, on iOS 16.4 and later.
+  /// Default value is `false`.
+  @_documentation(visibility: private)
+  public var isInspectable: Bool {
+    get { self.inner.isInspectable }
+    set { self.inner.withValue { $0.isInspectable = newValue } }
+  }
+
+  private init(activatesTextFieldOnAppear: Bool, colorMode: ColorMode?, isInspectable: Bool) {
     self.inner = .init(.init(
       activatesTextFieldOnAppear: activatesTextFieldOnAppear,
       colorMode: colorMode,
+      isInspectable: isInspectable,
     ))
   }
 }
@@ -37,6 +49,7 @@ public extension ChatViewConfiguration {
   static let `default` = ChatViewConfiguration(
     activatesTextFieldOnAppear: true,
     colorMode: nil,
+    isInspectable: false,
   )
 }
 
@@ -45,6 +58,7 @@ extension ChatViewConfiguration {
     .init(
       activatesTextFieldOnAppear: self.activatesTextFieldOnAppear,
       colorMode: self.colorMode?.chatBoxColorMode,
+      isInspectable: self.isInspectable,
     )
   }
 }

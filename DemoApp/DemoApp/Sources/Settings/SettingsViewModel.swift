@@ -45,6 +45,7 @@ public final class SettingsViewModel {
     self.colorMode = UserDefaults.standard.string(forKey: .UserDefaultsKey.colorMode)
       .flatMap(ColorMode.init(storageValue:))
     ChatViewConfiguration.default.colorMode = self.colorMode
+    ChatViewConfiguration.default.isInspectable = true
   }
 
   func onAppear() {}

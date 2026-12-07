@@ -236,7 +236,7 @@ private extension ChatBoxHostViewController {
     let webView = ChatWebView(frame: .zero, configuration: configuration)
     webView.translatesAutoresizingMaskIntoConstraints = false
     if #available(iOS 16.4, *) {
-      webView.isInspectable = true
+      webView.isInspectable = self.config.isInspectable
     }
     webView.navigationDelegate = self
     webView.uiDelegate = self

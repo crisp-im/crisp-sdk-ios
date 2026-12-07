@@ -10,8 +10,16 @@ package struct ChatViewConfiguration {
   /// Overrides the color mode set in the Crisp dashboard. `nil` keeps the dashboard's color mode.
   package var colorMode: ColorMode?
 
-  package init(activatesTextFieldOnAppear: Bool = true, colorMode: ColorMode? = nil) {
+  /// Determines whether Safari's Web Inspector can attach to the chat's web view.
+  package var isInspectable: Bool
+
+  package init(
+    activatesTextFieldOnAppear: Bool = true,
+    colorMode: ColorMode? = nil,
+    isInspectable: Bool = false,
+  ) {
     self.activatesTextFieldOnAppear = activatesTextFieldOnAppear
     self.colorMode = colorMode
+    self.isInspectable = isInspectable
   }
 }
