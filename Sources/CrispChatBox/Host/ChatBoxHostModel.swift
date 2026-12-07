@@ -277,6 +277,12 @@ extension ChatBoxHostModel {
       guard let file = event.data?.file, let origin = event.data?.pointer else {
         return
       }
+      // URLSession also loads file URLs, which would let the page offer a file of the host app in
+      // the share sheet. We download over https only.
+      guard file.url.scheme?.lowercased() == "https" else {
+        log.warn("Ignoring download of a URL that is not https.")
+        return
+      }
       let model = DownloadViewModel(
         url: file.url,
         name: file.name,
