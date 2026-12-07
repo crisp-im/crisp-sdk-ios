@@ -193,14 +193,18 @@ extension ChatBoxHostModel {
   }
 
   func onExternalLinkTapped(url: URL) {
-    guard url.scheme?.lowercased().hasPrefix("http") == true else {
+    switch LinkDestination(url: url) {
+    case .inAppBrowser:
+      self.route = .externalURL(url)
+
+    case .system:
       Task {
         await self.env.openURL(url)
       }
-      return
-    }
 
-    self.route = .externalURL(url)
+    case .ignored:
+      log.warn("Ignoring a link with a scheme that the chat doesn't open.")
+    }
   }
 
   func onDownloadFinished(error: (any Error)?) {
