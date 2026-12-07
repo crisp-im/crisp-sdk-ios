@@ -1,4 +1,5 @@
 import CrispDomain
+import CrispLogging
 import Foundation
 import WebKit
 
@@ -92,10 +93,26 @@ final class ScriptMessageHandler: NSObject, WKScriptMessageHandler {
     _: WKUserContentController,
     didReceive message: WKScriptMessage,
   ) {
+    // WebKit exposes our message handlers to every frame, including the third-party iframes the
+    // web client embeds, and to any page the web view navigates to. We handle only messages that
+    // the chat page posts from the main frame, so that no other page can trigger native actions.
+    guard message.frameInfo.crisp_isChatPage else {
+      log.warn("Dropped a '\(message.name)' message that didn't come from the chat page.")
+      return
+    }
+
     do {
       try self.handler.handle(event: message.body)
     } catch {
       self.onError(error)
     }
+  }
+}
+
+private extension WKFrameInfo {
+  var crisp_isChatPage: Bool {
+    self.isMainFrame
+      && self.securityOrigin.protocol == LocalFileSchemeHandler.scheme
+      && self.securityOrigin.host == LocalFileSchemeHandler.host
   }
 }

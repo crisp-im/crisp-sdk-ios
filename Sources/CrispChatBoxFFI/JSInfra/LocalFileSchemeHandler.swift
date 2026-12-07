@@ -4,6 +4,7 @@ import WebKit
 
 package final class LocalFileSchemeHandler: NSObject, WKURLSchemeHandler {
   package static let scheme = "crisp-local"
+  package static let host = "file"
 
   private let baseDir: URL
 

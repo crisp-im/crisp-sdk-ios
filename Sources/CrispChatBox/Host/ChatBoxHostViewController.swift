@@ -271,7 +271,9 @@ private extension ChatBoxHostViewController {
       throw .webViewNotInstalled
     }
 
-    guard let baseURL = URL(string: "\(LocalFileSchemeHandler.scheme)://file/") else {
+    guard let baseURL = URL(
+      string: "\(LocalFileSchemeHandler.scheme)://\(LocalFileSchemeHandler.host)/",
+    ) else {
       fatalError("Could not construct baseURL")
     }
 

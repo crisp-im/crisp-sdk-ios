@@ -138,11 +138,15 @@ private extension JSBridgeTests {
 
     let configuration = WKWebViewConfiguration()
     configuration.userContentController = contentController
+    configuration.setURLSchemeHandler(
+      LocalFileSchemeHandler(baseDir: FileManager.default.temporaryDirectory),
+      forURLScheme: LocalFileSchemeHandler.scheme,
+    )
 
     let webView = WKWebView(frame: .zero, configuration: configuration)
 
     try await confirmation("Page loaded") { confirm in
-      webView.loadHTMLString(html, baseURL: nil)
+      webView.loadHTMLString(html, baseURL: .chatPage)
 
       try await withCheckedThrowingContinuation { continuation in
         contentController.addDOMReadyHandler {
