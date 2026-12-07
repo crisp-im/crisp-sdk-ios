@@ -2,6 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="{{CONTENT_SECURITY_POLICY}}" />
     <meta
       name="viewport"
       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
@@ -39,7 +40,7 @@
       platform-signature-key='39/2w/34/32/2i/24/3b/2p/22/2d/2x/2h/1g/3b/38/2p'
     ></crisp-widget>
 
-    <script>
+    <script nonce='{{SCRIPT_NONCE}}'>
       function sendEvent(eventType, payload) {
         try {
           window.webkit?.messageHandlers?.[eventType]?.postMessage(JSON.stringify(payload ?? {}))
@@ -64,6 +65,16 @@
           })
         })
 
+        // The browser fires this event when the Content Security Policy blocks a request or a
+        // script. We forward it to the native log.
+        document.addEventListener('securitypolicyviolation', (event) => {
+          sendEvent('onLog', {
+            level: 'warn',
+            ns: 'csp',
+            value: `Blocked ${event.blockedURI || 'inline content'} by ${event.effectiveDirective}`,
+          })
+        })
+
         window.addEventListener('unhandledrejection', (event) => {
           const reason = event.reason
           const message =
@@ -82,7 +93,7 @@
       })()
     </script>
 
-    <script>
+    <script nonce='{{SCRIPT_NONCE}}'>
       // Equivalent of the web client's own session reset, applied before it boots: it restores
       // the session from these stores, and its runtime reset re-initializes without the token.
       // sessionStorage must go too, as it survives reloading the same web view. Cookies need no
@@ -100,7 +111,7 @@
       }
     </script>
 
-    <script type="module">
+    <script type="module" nonce='{{SCRIPT_NONCE}}'>
       import {
         connectLogger,
         injectMessage,
@@ -155,7 +166,7 @@
       })
     </script>
 
-    <script type="module">
+    <script type="module" nonce='{{SCRIPT_NONCE}}'>
       {{CRISP_CLIENT_JS}}
     </script>
   </body>

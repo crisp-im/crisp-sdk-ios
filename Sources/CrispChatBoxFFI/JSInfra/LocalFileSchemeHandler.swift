@@ -3,8 +3,8 @@ import Foundation
 import WebKit
 
 package final class LocalFileSchemeHandler: NSObject, WKURLSchemeHandler {
-  package static let scheme = "crisp-local"
-  package static let host = "file"
+  package nonisolated static let scheme = "crisp-local"
+  package nonisolated static let host = "file"
 
   private let baseDir: URL
 

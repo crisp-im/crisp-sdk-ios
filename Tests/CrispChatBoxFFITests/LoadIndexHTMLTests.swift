@@ -29,6 +29,40 @@ struct LoadIndexHTMLTests {
     #expect(!html.contains("{{"))
   }
 
+  @Test func givesEveryInlineScriptTheNonceOfThePolicy() throws {
+    let html = try self.loadIndexHTML(tokenId: "token-123")
+
+    let nonce = try #require(self.policyNonce(in: html))
+    let scripts = self.matches(of: "<script[^>]*>", in: html)
+
+    #expect(scripts.count == 4)
+    #expect(scripts.allSatisfy { $0.contains("nonce='\(nonce)'") })
+  }
+
+  @Test func usesANewNonceForEveryPage() throws {
+    let first = try self.policyNonce(in: self.loadIndexHTML(tokenId: "token-123"))
+    let second = try self.policyNonce(in: self.loadIndexHTML(tokenId: "token-123"))
+
+    #expect(first != nil)
+    #expect(first != second)
+  }
+
+  private func policyNonce(in html: String) -> String? {
+    // The policy sits in an attribute of the page, so its quotes are escaped.
+    self.matches(of: "(?<=script-src &#39;nonce-)[A-Za-z0-9-]+(?=&#39;)", in: html).first
+  }
+
+  /// We use NSRegularExpression because `Regex` needs iOS 16, and the deployment target of
+  /// the tests is lower.
+  private func matches(of pattern: String, in string: String) -> [String] {
+    // swiftlint:disable:next force_try
+    let regex = try! NSRegularExpression(pattern: pattern)
+    let range = NSRange(string.startIndex..., in: string)
+    return regex.matches(in: string, range: range).map {
+      (string as NSString).substring(with: $0.range)
+    }
+  }
+
   @Test(arguments: [
     // Text without a known key stays unchanged.
     ("", ""),

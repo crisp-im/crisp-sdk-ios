@@ -31,7 +31,13 @@ package func loadIndexHTML(
     throw .htmlReadFailed(url: url)
   }
 
+  // We generate a random value for every page load. WebKit runs an inline script only when its
+  // nonce attribute has this value.
+  let scriptNonce = UUID().uuidString
+
   return renderTemplate(template, values: [
+    "CONTENT_SECURITY_POLICY": contentSecurityPolicy(scriptNonce: scriptNonce).htmlAttributeEscaped,
+    "SCRIPT_NONCE": scriptNonce.htmlAttributeEscaped,
     "WEBSITE_ID": websiteId.rawValue.htmlAttributeEscaped,
     "SESSION_ID": (sessionId?.rawValue ?? "").htmlAttributeEscaped,
     "TOKEN_ID": (tokenId?.rawValue ?? "").htmlAttributeEscaped,
@@ -42,6 +48,31 @@ package func loadIndexHTML(
     "CRISP_CLIENT_JS": CrispClient.generatedJS,
     "ASSETS_URL": assetsURL.absoluteString.htmlAttributeEscaped,
   ])
+}
+
+/// The policy for the chat page. We limit scripts to the bundled web client and our own inline
+/// scripts, and requests to Crisp's hosts. We allow images, media and frames from any https host,
+/// because conversations and helpdesk articles embed content from hosts we don't know.
+func contentSecurityPolicy(scriptNonce: String) -> String {
+  let bundle = "\(LocalFileSchemeHandler.scheme):"
+  let crisp = "https://crisp.chat https://*.crisp.chat"
+
+  return [
+    "default-src 'none'",
+    "script-src 'nonce-\(scriptNonce)' \(bundle)",
+    // The web client injects its component styles as inline styles without a nonce, so we allow
+    // inline styles.
+    "style-src 'unsafe-inline' \(bundle)",
+    "font-src data: \(bundle) \(crisp)",
+    "img-src data: blob: https: \(bundle)",
+    "media-src data: https: \(bundle)",
+    "frame-src https:",
+    "connect-src data: \(bundle) \(crisp) wss://*.crisp.chat https://hugo.ai",
+    "worker-src blob: \(bundle)",
+    "object-src 'none'",
+    "base-uri 'none'",
+    "form-action 'none'",
+  ].joined(separator: "; ")
 }
 
 /// Replaces every `{{KEY}}` in the template whose key has a value, and keeps all other text,
