@@ -18,10 +18,11 @@ package final class LocalFileSchemeHandler: NSObject, WKURLSchemeHandler {
       return
     }
 
-    // URL path is the file path relative to baseDir
-    // e.g. crisp-local://file/crisp-client.css → path = "/crisp-client.css"
-    let path = url.path.hasPrefix("/") ? String(url.path.dropFirst()) : url.path
-    let fileURL = self.baseDir.appendingPathComponent(path)
+    guard let fileURL = self.fileURL(for: url) else {
+      log.warn("[LocalFileSchemeHandler] Path is outside the bundle: \(url)")
+      urlSchemeTask.didFailWithError(URLError(.noPermissionsToReadFile))
+      return
+    }
 
     #if DEBUG
       log.debug("[LocalFileSchemeHandler] \(url) → \(fileURL.path)")
@@ -65,4 +66,22 @@ package final class LocalFileSchemeHandler: NSObject, WKURLSchemeHandler {
   }
 
   package func webView(_: WKWebView, stop _: any WKURLSchemeTask) {}
+
+  /// The file in `baseDir` that the URL's path names, e.g. `crisp-local://file/crisp-client.css`
+  /// names `crisp-client.css`. Returns nil when the path leads outside `baseDir`.
+  func fileURL(for url: URL) -> URL? {
+    let path = url.path.hasPrefix("/") ? String(url.path.dropFirst()) : url.path
+
+    // WebKit resolves `../` in a URL but keeps `..%2F`, which Foundation decodes to `../` in
+    // `url.path`. We resolve the file URL ourselves and compare it with `baseDir`, so that we
+    // never read a file outside the bundle.
+    let baseDir = self.baseDir.standardizedFileURL.resolvingSymlinksInPath()
+    let fileURL = baseDir.appendingPathComponent(path).standardizedFileURL.resolvingSymlinksInPath()
+
+    guard fileURL.path.hasPrefix(baseDir.path + "/") else {
+      return nil
+    }
+
+    return fileURL
+  }
 }
