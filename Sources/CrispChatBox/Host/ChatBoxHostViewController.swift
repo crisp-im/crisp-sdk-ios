@@ -314,79 +314,15 @@ extension ChatBoxHostViewController: WKNavigationDelegate {
   func webView(
     _: WKWebView,
     decidePolicyFor navigationResponse: WKNavigationResponse,
-  ) async
-    -> WKNavigationResponsePolicy
-  {
-    if navigationResponse.canShowMIMEType {
-      .allow
-    } else {
-      if #available(iOS 14.5, *) {
-        .download
-      } else {
-        .allow
-      }
-    }
-  }
-
-  @available(iOS 14.5, *)
-  func webView(
-    _: WKWebView,
-    navigationResponse _: WKNavigationResponse,
-    didBecome download: WKDownload,
-  ) {
-    download.delegate = self
-  }
-
-  @available(iOS 14.5, *)
-  func webView(
-    _: WKWebView,
-    navigationAction _: WKNavigationAction,
-    didBecome download: WKDownload,
-  ) {
-    download.delegate = self
-  }
-}
-
-@available(iOS 14.5, *)
-extension ChatBoxHostViewController: WKDownloadDelegate {
-  func download(
-    _: WKDownload,
-    decideDestinationUsing _: URLResponse,
-    suggestedFilename: String,
-  ) async -> URL? {
-    let urls = FileManager.default.urls(for: .documentDirectory, in: .allDomainsMask)
-
-    guard let name = suggestedFilename
-      .addingPercentEncoding(withAllowedCharacters: .urlPathAllowed)
-    else {
-      fatalError("URL-encoding suggestedFilename should not fail for .urlPathAllowed")
+  ) async -> WKNavigationResponsePolicy {
+    // WebKit can't display this response, and the chat has no UI to save it as a file, so we
+    // cancel it.
+    guard navigationResponse.canShowMIMEType else {
+      log.warn("Cancelled a response that the chat's web view can't display.")
+      return .cancel
     }
 
-    guard let destination = URL(string: name, relativeTo: urls[0]) else {
-      fatalError(
-        "URL construction should not fail from a URL-encoded filename relative to a valid documents URL",
-      )
-    }
-
-    log.info("Saving download to \(destination.absoluteString)…")
-    return destination
-  }
-
-  func downloadDidFinish(_: WKDownload) {
-    log.info("Download finished")
-  }
-
-  func download(_: WKDownload, didFailWithError error: any Error, resumeData _: Data?) {
-    log.error("Download failed. Reason: \(error.localizedDescription)")
-  }
-
-  func download(
-    _: WKDownload,
-    willPerformHTTPRedirection _: HTTPURLResponse,
-    newRequest _: URLRequest,
-    decisionHandler: @escaping @MainActor (WKDownload.RedirectPolicy) -> Void,
-  ) {
-    decisionHandler(.allow)
+    return .allow
   }
 }
 
