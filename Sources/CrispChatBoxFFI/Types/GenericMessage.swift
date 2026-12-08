@@ -95,7 +95,10 @@ extension GenericMessage: Codable {
       container.decode(Bool.self, forKey: .read) != false
 
     self.origin = try container.decodeIfPresent(Origin.self, forKey: .origin) ?? .chat
-    self.timestamp = try container.decode(Date.self, forKey: .timestamp)
+    // The web client's timestamps are milliseconds since 1970. We convert them ourselves so
+    // that the result doesn't depend on the decoder's date strategy.
+    let milliseconds = try container.decode(Double.self, forKey: .timestamp)
+    self.timestamp = Date(timeIntervalSince1970: milliseconds / 1000)
     self.user = try container.decodeIfPresent(Participant.self, forKey: .user)
     self.from = try container.decode(MessageSender.self, forKey: .from)
     self.automated = try container.decodeIfPresent(Bool.self, forKey: .automated) ?? false
@@ -144,7 +147,12 @@ extension GenericMessage: Codable {
     var container = encoder.container(keyedBy: CodingKeys.self)
 
     try container.encode(self.origin, forKey: .origin)
-    try container.encode(self.timestamp, forKey: .timestamp)
+    // The web client reads the timestamp as milliseconds since 1970, and JSONEncoder
+    // writes a Date as seconds since 2001 by default.
+    try container.encode(
+      Int64((self.timestamp.timeIntervalSince1970 * 1000).rounded()),
+      forKey: .timestamp,
+    )
     try container.encodeIfPresent(self.user, forKey: .user)
     try container.encode(self.from, forKey: .from)
     try container.encode(self.read, forKey: .read)
