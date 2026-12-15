@@ -1,5 +1,8 @@
 <p align="center">
-  <img width="200" src=".github/images/logo.png" alt="Crisp Logo">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/images/logo-dark.png">
+    <img width="200" src=".github/images/logo.png" alt="Crisp Logo">
+  </picture>
 </p>
 
 Chat with app users, integrate your favorite tools, and deliver a great customer experience.
