@@ -41,10 +41,10 @@ let package = Package(
       resources: [.copy("index.html")],
     ),
     // mise:crisp-client-target:begin
-    .target(
+    .binaryTarget(
       name: "CrispClient",
-      path: "Sources/CrispClient",
-      resources: [.copy("dist")],
+      url: "https://github.com/crisp-im/crisp-sdk-ios/releases/download/3.2.2/CrispClient.xcframework.zip",
+      checksum: "c9ce9ab25740103683bc535a390299c1485fe9b0dcfed9938c9a242ce77688c7",
     ),
     // mise:crisp-client-target:end
 
