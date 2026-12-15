@@ -11,6 +11,7 @@ final class ChatBoxHostViewController: ContainerViewController {
   private let model: ChatBoxHostModel
   private let config: ChatViewConfiguration
   private var webView: ChatWebView?
+  private var keyboardFrame: CGRect?
 
   private var overlayViewController: UIViewController?
 
@@ -60,6 +61,25 @@ final class ChatBoxHostViewController: ContainerViewController {
     }
   }
 
+  override func viewWillLayoutSubviews() {
+    super.viewWillLayoutSubviews()
+
+    guard let screen = self.view.window?.screen else { return }
+
+    // UIKit gives the keyboard frame in screen coordinates.
+    let overlap = self.keyboardFrame.map { frame -> CGFloat in
+      let bounds = self.view.bounds
+      let covered = bounds.intersection(self.view.convert(frame, from: screen.coordinateSpace))
+      // We count only a keyboard that reaches our bottom edge. A floating keyboard on iPad
+      // doesn't, and UIKit can report a hidden keyboard at the top of the screen when Prefer
+      // Cross-Fade Transitions is on.
+      guard !covered.isEmpty, covered.maxY >= bounds.maxY - 1 else { return 0 }
+      return covered.height
+    } ?? 0
+
+    self.webView?.keyboardOverlap = overlap
+  }
+
   override func viewWillAppear(_ animated: Bool) {
     super.viewWillAppear(animated)
 
@@ -77,6 +97,10 @@ final class ChatBoxHostViewController: ContainerViewController {
     }
 
     self.handleStateChange()
+
+    // UIKit runs no layout pass when the view comes back unchanged, so we request one to apply
+    // keyboard changes that happened while the view was off screen.
+    self.view.setNeedsLayout()
   }
 }
 
@@ -264,6 +288,36 @@ private extension ChatBoxHostViewController {
       webView.heightAnchor.constraint(equalTo: self.view.heightAnchor),
       webView.widthAnchor.constraint(equalTo: self.view.widthAnchor),
     ])
+
+    // WebKit reports the web view's bottom safe area inset to the page as
+    // `env(safe-area-inset-bottom)`, and the web client pads the composer by it. UIKit doesn't
+    // reduce that inset when the keyboard covers a tab bar, so the page would show a gap above the
+    // keyboard. We track the keyboard frame so that the web view can subtract the covered height.
+    NotificationCenter.default.addObserver(
+      forName: UIResponder.keyboardWillChangeFrameNotification,
+      object: nil,
+      queue: nil,
+    ) { [weak self] notification in
+      guard
+        let endFrame = notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect
+      else {
+        return
+      }
+
+      MainActor.assumeIsolated {
+        guard let self else { return }
+
+        // We store the frame even while our view is off screen, so that the next layout pass
+        // after the view comes back uses the current keyboard.
+        self.keyboardFrame = endFrame
+        guard self.view.window != nil else { return }
+
+        // We lay out immediately so that WebKit gets the new inset while the keyboard animates,
+        // not after the animation ends.
+        self.view.setNeedsLayout()
+        self.view.layoutIfNeeded()
+      }
+    }.store(in: &self.cancellables)
   }
 
   func load(template: String) throws(CrispHostError) {
